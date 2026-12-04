@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>giveway win hack</title>
+<style>
+*{box-sizing:border-box}
+body{min-height:100vh;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:Arial,sans-serif;overflow:hidden}
+h1{text-align:center;margin:0}
+#scene{position:relative;width:min(78vw,360px);height:min(78vw,360px);display:grid;place-items:center}
+#cat{width:100%;height:100%;object-fit:contain;display:block;cursor:pointer;transform-origin:50% 85%}
+#cat[hidden]{display:none}
+#cat.squish{animation:squish .38s cubic-bezier(.2,.75,.4,1.2)}
+#cat.fade-in{animation:fadeIn 1.2s ease-out forwards;pointer-events:none}
+#explode{font:inherit;padding:8px 16px;cursor:pointer}
+.fragment{position:fixed;z-index:3;background-image:url("https://media.tenor.com/aEDepLYOmxMAAAAe/cat-cute.png");background-repeat:no-repeat;animation:fly 1.55s cubic-bezier(.15,.65,.25,1) forwards;pointer-events:none}
+.flash{position:fixed;z-index:2;width:160px;height:160px;object-fit:contain;pointer-events:none;animation:flash .65s ease-out forwards}
+@keyframes fly{0%{opacity:1}70%{opacity:.45}100%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.55);opacity:0}}
+@keyframes flash{0%{transform:scale(.1);opacity:0}35%{transform:scale(1.4);opacity:1}100%{transform:scale(2.2);opacity:0}}
+@keyframes squish{0%,100%{transform:scale(1)}25%{transform:scale(1.16,.56)}55%{transform:scale(.96,1.08)}80%{transform:scale(1.03,.96)}}
+@keyframes fadeIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+</style>
+</head>
+<body>
+<div id="scene"><img id="cat" src="https://media.tenor.com/aEDepLYOmxMAAAAe/cat-cute.png" alt="Cute cat"></div>
+<button type="button" id="explode">Explode</button>
+<script>
+let audioContext;
+const explosionAudio=new Audio('Roblox Explosion Sound Effect.mp3');
+explosionAudio.preload='auto';
+explosionAudio.preservesPitch=true;
+let pitchTimer;
+function playExplosionSound(){
+clearInterval(pitchTimer);
+explosionAudio.pause();
+explosionAudio.currentTime=0;
+explosionAudio.playbackRate=1.45+Math.random()*0.65;
+explosionAudio.play();
+pitchTimer=setInterval(()=>{
+if(explosionAudio.ended){
+clearInterval(pitchTimer);
+return;
+}
+explosionAudio.playbackRate=1.35+Math.random()*0.85;
+},90);
+}
+const petAudio=new Audio('Yippee - Sound Effect(HD).mp3');
+petAudio.preload='auto';
+petAudio.preservesPitch=false;
+const returnAudio=new Audio('Old victory sound roblox.mp3');
+returnAudio.preload='auto';
+let fragments=[];
+let exploded=false;
+let reassembling=false;
+document.getElementById('cat').addEventListener('click',event=>{
+const cat=event.currentTarget;
+if(cat.hidden)return;
+petAudio.currentTime=0.3;
+petAudio.playbackRate=0.75+Math.random()*0.8;
+petAudio.play();
+cat.classList.remove('squish');
+void cat.offsetWidth;
+cat.classList.add('squish');
+cat.addEventListener('animationend',()=>cat.classList.remove('squish'),{once:true});
+});
+document.getElementById('explode').addEventListener('click',()=>{
+const cat=document.getElementById('cat');
+if(reassembling)return;
+if(exploded){
+exploded=false;
+reassembling=true;
+fragments.forEach(piece=>{
+piece.style.setProperty('--delay',`${Math.random()*0.2}s`);
+piece.classList.add('reassemble');
+});
+setTimeout(()=>{
+fragments.forEach(piece=>piece.remove());
+fragments=[];
+cat.hidden=false;
+cat.classList.remove('fade-in');
+void cat.offsetWidth;
+cat.classList.add('fade-in');
+returnAudio.currentTime=0;
+returnAudio.play();
+setTimeout(()=>{
+cat.classList.remove('fade-in');
+reassembling=false;
+},1200);
+},0);
+return;
+}
+exploded=true;
+playExplosionSound();
+const box=cat.getBoundingClientRect();
+const cols=4,rows=4;
+for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+const piece=document.createElement('span');
+const width=box.width/cols,height=box.height/rows;
+piece.className='fragment';
+piece.style.left=`${box.left+col*width}px`;
+piece.style.top=`${box.top+row*height}px`;
+piece.style.width=`${width}px`;
+piece.style.height=`${height}px`;
+piece.style.backgroundSize=`${box.width}px ${box.height}px`;
+piece.style.backgroundPosition=`-${col*width}px -${row*height}px`;
+piece.style.clipPath=`polygon(${Math.random()*18}% 0,100% ${Math.random()*30}%,${70+Math.random()*30}% 100%,0 ${65+Math.random()*35}%)`;
+piece.style.setProperty('--x',`${Math.random()*560-280}px`);
+piece.style.setProperty('--y',`${Math.random()*560-280}px`);
+piece.style.setProperty('--r',`${Math.random()*900-450}deg`);
+document.body.appendChild(piece);
+fragments.push(piece);
+}
+const flash=document.createElement('img');
+flash.className='flash';
+flash.src='https://png.pngtree.com/png-clipart/20230917/original/pngtree-flame-burning-sparks-splash-broken-bomb-explosion-realistic-photography-decorative-pattern-png-image_12297991.png';
+flash.style.left=`${box.left+box.width/2-80}px`;
+flash.style.top=`${box.top+box.height/2-80}px`;
+document.body.appendChild(flash);
+setTimeout(()=>flash.remove(),700);
+cat.hidden=true;
+});
+</script>
+</body>
+</html>
